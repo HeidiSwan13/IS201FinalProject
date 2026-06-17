@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dance Quiz Game</title>
+
+    <style>
+        body {
+            background-color: #f8eef5;
+            font-family: Arial, sans-serif;
+            color: #333333;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background-color: #4b1248;
+            color: white;
+            padding: 30px;
+        }
+
+        .quiz-box {
+            background-color: white;
+            width: 70%;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        }
+
+        .answer-btn {
+            display: block;
+            width: 80%;
+            margin: 12px auto;
+            padding: 12px;
+            background-color: #f8eef5;
+            border: 2px solid #4b1248;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .answer-btn:hover {
+            background-color: #ead6e6;
+        }
+
+        #next-btn, #restart-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #4b1248;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .correct {
+            background-color: #c8f7c5;
+        }
+
+        .wrong {
+            background-color: #ffd1dc;
+        }
+
+        .nav {
+            margin: 20px;
+        }
+
+        .nav a {
+            color: #4b1248;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 10px;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #progress {
+            font-weight: bold;
+            color: #4b1248;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Dance Quiz Game</h1>
+        <p>Test your knowledge of dance styles, technique, and performance.</p>
+    </div>
+
+    <div class="nav">
+        <a href="scratch.html">Back to Dance Journey</a>
+        <a href="index.html">Home</a>
+    </div>
+
+    <div class="quiz-box">
+        <p id="progress">Question 1 of 5</p>
+        <h2 id="question">Question text goes here</h2>
+
+        <div id="answer-buttons"></div>
+
+        <button id="next-btn">Next Question</button>
+        <button id="restart-btn" style="display:none;">Restart Quiz</button>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What does choreography mean?",
+                answers: [
+                    { text: "The design of dance movement", correct: true },
+                    { text: "A dance costume", correct: false },
+                    { text: "A type of stage lighting", correct: false },
+                    { text: "A warm-up stretch", correct: false }
+                ]
+            },
+            {
+                question: "Which skill helps dancers stay on the beat of the music?",
+                answers: [
+                    { text: "Musicality", correct: true },
+                    { text: "Costuming", correct: false },
+                    { text: "Spotlight placement", correct: false },
+                    { text: "Stage makeup", correct: false }
+                ]
+            },
+            {
+                question: "What is one major benefit of dance training?",
+                answers: [
+                    { text: "Discipline and body awareness", correct: true },
+                    { text: "Avoiding teamwork", correct: false },
+                    { text: "Never practicing", correct: false },
+                    { text: "Ignoring music", correct: false }
+                ]
+            },
+            {
+                question: "What does stage presence refer to?",
+                answers: [
+                    { text: "How a performer connects with an audience", correct: true },
+                    { text: "The color of the stage floor", correct: false },
+                    { text: "The number of seats in a theater", correct: false },
+                    { text: "The length of a rehearsal", correct: false }
+                ]
+            },
+            {
+                question: "Why is flexibility helpful for dancers?",
+                answers: [
+                    { text: "It supports range of motion and movement quality", correct: true },
+                    { text: "It replaces practice", correct: false },
+                    { text: "It makes music unnecessary", correct: false },
+                    { text: "It prevents dancers from learning technique", correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionElement = document.getElementById("question");
+        const answerButtons = document.getElementById("answer-buttons");
+        const nextButton = document.getElementById("next-btn");
+        const restartButton = document.getElementById("restart-btn");
+        const resultElement = document.getElementById("result");
+        const progressElement = document.getElementById("progress");
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            nextButton.style.display = "none";
+            restartButton.style.display = "none";
+            resultElement.innerHTML = "";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+
+            let currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerHTML = currentQuestion.question;
+            progressElement.innerHTML = "Question " + (currentQuestionIndex + 1) + " of " + questions.length;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement("button");
+                button.innerHTML = answer.text;
+                button.classList.add("answer-btn");
+                button.addEventListener("click", function() {
+                    selectAnswer(button, answer.correct);
+                });
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.style.display = "none";
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+        }
+
+        function selectAnswer(button, correct) {
+            const buttons = document.querySelectorAll(".answer-btn");
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (correct) {
+                button.classList.add("correct");
+                score++;
+                resultElement.innerHTML = "Correct!";
+            } else {
+                button.classList.add("wrong");
+                resultElement.innerHTML = "Not quite! Keep going.";
+            }
+
+            nextButton.style.display = "inline-block";
+        }
+
+        function showScore() {
+            resetState();
+            questionElement.innerHTML = "Quiz Complete!";
+            progressElement.innerHTML = "";
+            resultElement.innerHTML = "You scored " + score + " out of " + questions.length + ".";
+
+            if (score === questions.length) {
+                resultElement.innerHTML += "<br>Standing ovation! You know your dance facts.";
+            } else if (score >= 3) {
+                resultElement.innerHTML += "<br>Great job! You have solid dance knowledge.";
+            } else {
+                resultElement.innerHTML += "<br>Keep practicing your dance knowledge!";
+            }
+
+            restartButton.style.display = "inline-block";
+        }
+
+        nextButton.addEventListener("click", function() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                resultElement.innerHTML = "";
+                showQuestion();
+            } else {
+                showScore();
+            }
+        });
+
+        restartButton.addEventListener("click", startQuiz);
+
+        startQuiz();
+    </script>
+
+</body>
+</html>
